@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from assistant_core.models import Intent, Source
 
@@ -12,6 +12,13 @@ from assistant_core.models import Intent, Source
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000, examples=["tuition for 18 credits and 2 retake"])
     session_id: str = Field(default="anonymous", max_length=64)
+
+    @field_validator("message")
+    @classmethod
+    def message_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Message cannot be blank")
+        return value
 
 
 class ChatResponse(BaseModel):

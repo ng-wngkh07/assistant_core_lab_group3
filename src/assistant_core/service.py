@@ -37,6 +37,8 @@ class AssistantService:
         start = time.perf_counter()
         if looks_like_injection(msg.text):
             resp = Response(answer=INJECTION_REPLY, intent=Intent.UNKNOWN, path="abstain")
+        elif is_private_request(msg.text):
+            resp = Response(answer=PRIVATE_REPLY, intent=Intent.UNKNOWN, path="abstain", escalate=False)
         else:
             intent = route(msg.text, self.offices.names)
             resp = self._dispatch(intent, msg.text)

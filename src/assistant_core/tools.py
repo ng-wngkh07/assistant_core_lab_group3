@@ -35,6 +35,8 @@ _WORD_NUMBER_RE = re.compile(r"\b(" + "|".join(WORD_NUMBERS) + r")\b", flags=re.
 def parse_credits(text: str) -> tuple[int, int]:
     """Extract (credits, retake_credits) from 'fee for 18 credits and 2 retake'."""
     normalized = _WORD_NUMBER_RE.sub(lambda m: str(WORD_NUMBERS[m.group(1).lower()]), text)
+    if re.search(r"(?<!\w)-\d+", normalized):
+        raise InvalidRequest("Credits and retake credits cannot be negative.")
     retake = re.search(r"(\d+)\s*retakes?", normalized, flags=re.IGNORECASE)
     numbers = [int(n) for n in re.findall(r"\d+", normalized)]
     retake_n = int(retake.group(1)) if retake else 0
@@ -49,8 +51,8 @@ def parse_credits(text: str) -> tuple[int, int]:
 def tuition(credits: int, retake: int, rate: int, retake_multiplier: float, max_credits: int) -> int:
     if not 1 <= credits <= max_credits:
         raise InvalidRequest(f"Credits must be between 1 and {max_credits}.")
-    if retake < 0:
-        raise InvalidRequest("Retake credits cannot be negative.")
+    if not 0 <= retake <= max_credits:
+        raise InvalidRequest(f"Retake credits must be between 0 and {max_credits}.")
     return int(credits * rate + retake * rate * retake_multiplier)
 
 
