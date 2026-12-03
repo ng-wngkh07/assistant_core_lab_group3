@@ -5,11 +5,38 @@ from pydantic import BaseModel, Field, ValidationError
 
 from assistant_core.errors import InvalidRequest
 
+WORD_NUMBERS = {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+    "thirty": 30,
+}
+_WORD_NUMBER_RE = re.compile(r"\b(" + "|".join(WORD_NUMBERS) + r")\b", flags=re.IGNORECASE)
+
 
 def parse_credits(text: str) -> tuple[int, int]:
     """Extract (credits, retake_credits) from 'fee for 18 credits and 2 retake'."""
-    retake = re.search(r"(\d+)\s*retake", text)
-    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    normalized = _WORD_NUMBER_RE.sub(lambda m: str(WORD_NUMBERS[m.group(1).lower()]), text)
+    retake = re.search(r"(\d+)\s*retakes?", normalized, flags=re.IGNORECASE)
+    numbers = [int(n) for n in re.findall(r"\d+", normalized)]
     retake_n = int(retake.group(1)) if retake else 0
     others = numbers.copy()
     if retake:
