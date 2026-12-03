@@ -24,9 +24,24 @@ def validate_input(text: str) -> str | None:
 
 def format_sources(sources: list[dict]) -> str:
     """'Sources: H26#5.3 — 5.3 Thesis registration' or '' if none."""
-    if not sources:
+    if not isinstance(sources, (list, tuple)) or not sources:
         return ""
-    return "Sources: " + "; ".join(f"{s['id']} — {s['title']}" for s in sources)
+    formatted: list[str] = []
+    for item in sources:
+        if not isinstance(item, dict):
+            continue
+        raw_id = item.get("id")
+        raw_title = item.get("title")
+        if raw_id is None or raw_title is None:
+            continue
+        src_id = str(raw_id).strip()
+        src_title = str(raw_title).strip()
+        if not src_id or not src_title:
+            continue
+        formatted.append(f"{src_id} — {src_title}")
+    if not formatted:
+        return ""
+    return "Sources: " + "; ".join(formatted)
 
 
 def status_note(result: ChatResult) -> str | None:
