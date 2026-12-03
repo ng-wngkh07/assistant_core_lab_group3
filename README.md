@@ -1,4 +1,4 @@
-# Study Assistant (Lab 7)
+# Study Assistant (Lab 8)
 
 ## Setup
 ```
@@ -48,6 +48,12 @@ uvicorn assistant_api.main:create_app --factory
 streamlit run ui/app.py
 ```
 The UI opens at http://localhost:8501 and talks to the backend only through HTTP (`ui/api_client.py`). Set `ASSISTANT_API_URL` if the API is not on port 8000.
+
+## Security & red teaming (Lab 8)
+```
+python redteam/run_redteam.py
+pytest -q tests/test_security.py
+```
 
 ## Tests
 ```
